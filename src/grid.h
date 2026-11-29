@@ -38,9 +38,10 @@ public:
     int  placeObstacles(int count, int size, Point A, Point B, std::mt19937& rng);
     bool pathExists(Point A, Point B) const;
 
-    // T9 - save / load (optional)
-    bool save(const std::string& filename) const;
-    bool load(const std::string& filename);
+    // T9 - save / load. A and B are saved with the map, since a map
+    // is only usable with its start and goal.
+    bool save(const std::string& filename, Point A, Point B) const;
+    bool load(const std::string& filename, Point& A, Point& B);
 };
 
 #endif

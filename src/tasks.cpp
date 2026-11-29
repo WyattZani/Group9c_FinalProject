@@ -1,8 +1,8 @@
 /******************************************************************************
  * File        : tasks.cpp
  * Owner       : Shared - only edit the functions in YOUR section
- * Status      : All STUBS. Each prints "not implemented yet" until its owner
- *               replaces it with working code.
+ * Status      : Isaiah (T1, T2, T3, T9) and Wyatt (T4, T7, T8) done.
+ *               Robert (T5, T6, T10): see his section.
  ******************************************************************************/
 #include "tasks.h"
 #include <iostream>
@@ -11,33 +11,146 @@
 
 using namespace std;
 
-static void notImplemented(const string& taskName) {
-    cout << "\n   " << taskName << " - not implemented yet\n";
-}
-
 // =============================== ISAIAH ====================================
 // T1: ask for grid side and obstacle count, then size the grid.
+// A new grid size makes the old points and obstacles meaningless, so they
+// are cleared and have to be set again (options 2 and 3).
 void taskConfigureGrid(AppState& state) {
-    notImplemented("T1 Configure grid");
-    (void)state;
+    int side = readInt(" Enter the grid side length", MIN_SIDE, MAX_SIDE);
+    int obstacleSize = side / 2;
+    cout << "   Each obstacle will be " << obstacleSize << " cell(s) long.\n";
+    int count = readInt(" Enter the number of obstacles", 0, side - 1);
+
+    state.grid.clear();
+    state.grid.setSize(side);
+    state.obstacleCount  = count;
+    state.A              = Point{};
+    state.B              = Point{};
+    state.obstaclesReady = false;
+    state.hasRun         = false;
+
+    cout << "\n   Grid set to " << side << " x " << side << " with "
+         << count << " obstacle(s). Next, set points A and B (option 2).\n";
 }
 
 // T2: ask for points A and B (must be different).
+// New points clear any old obstacles, since an obstacle could now sit on A or B.
 void taskSetPoints(AppState& state) {
-    notImplemented("T2 Set start and goal");
-    (void)state;
+    int side = state.grid.getSize();
+    if (side == 0) {
+        cout << "\n   Configure the grid first (option 1).\n";
+        return;
+    }
+
+    state.A = readPoint("A (start)", side);
+    while (true) {
+        state.B = readPoint("B (goal)", side);
+        if (!samePoint(state.A, state.B))
+            break;
+        cout << "   Point B must be different from point A.\n";
+    }
+
+    state.grid.clear();
+    state.obstaclesReady = false;
+    state.hasRun         = false;
+
+    cout << "\n   A = (" << state.A.r + 1 << ", " << state.A.c + 1 << "), B = ("
+         << state.B.r + 1 << ", " << state.B.c + 1
+         << "). Next, generate obstacles (option 3).\n";
 }
 
 // T3: place obstacles, retrying until a route from A to B exists.
+// If every attempt fails, it tries again with one fewer obstacle, so a route
+// is always guaranteed (0 obstacles always works).
 void taskGenerateObstacles(AppState& state) {
-    notImplemented("T3 Generate obstacles");
-    (void)state;
+    int side = state.grid.getSize();
+    if (side == 0) {
+        cout << "\n   Configure the grid first (option 1).\n";
+        return;
+    }
+    if (!isSet(state.A) || !isSet(state.B)) {
+        cout << "\n   Set points A and B first (option 2).\n";
+        return;
+    }
+
+    int obstacleSize = side / 2;
+    int target = state.obstacleCount;
+    bool valid = false;
+
+    while (!valid) {
+        for (int attempt = 0; attempt < LAYOUT_ATTEMPTS && !valid; attempt++) {
+            int placed = state.grid.placeObstacles(target, obstacleSize,
+                                                   state.A, state.B, state.rng);
+            valid = (placed == target) && state.grid.pathExists(state.A, state.B);
+        }
+        if (!valid)
+            target--;
+    }
+
+    state.obstaclesReady = true;
+    state.hasRun         = false;
+
+    if (target < state.obstacleCount)
+        cout << "\n   Could not fit all " << state.obstacleCount
+             << " obstacles with a route open, so " << target << " were placed.\n";
+    else
+        cout << "\n   " << target << " obstacle(s) placed, and a route from A to B is open.\n";
+    cout << "   Show the grid (option 4) or run the simulation (option 5).\n";
 }
 
-// T9 (optional): save the current map to a file or load one.
+// T9 (Isaiah): reads a file name; blank means map.txt. Rejects names with spaces.
+static string readFilename() {
+    while (true) {
+        cout << " File name (Enter for map.txt): ";
+        string name;
+        if (!getline(cin, name)) exit(1);
+        if (name.empty())
+            return "map.txt";
+        if (name.find(' ') == string::npos)
+            return name;
+        cout << "   Invalid input - the file name can't contain spaces.\n";
+    }
+}
+
+// T9 (Isaiah): saves the current map to a file, or loads one, so the same map
+// can be used again later.
 void taskSaveLoad(AppState& state) {
-    notImplemented("T9 Save / load map");
-    (void)state;
+    cout << "\n   1. Save the current map\n   2. Load a map\n   0. Back\n";
+    int choice = readInt(" Choose", 0, 2);
+
+    if (choice == 1) {
+        if (!state.obstaclesReady) {
+            cout << "\n   Nothing to save yet. Build a map first (options 1, 2 and 3).\n";
+            return;
+        }
+        string name = readFilename();
+        if (state.grid.save(name, state.A, state.B))
+            cout << "\n   Map saved to " << name << ".\n";
+        else
+            cout << "\n   Could not save to " << name << ".\n";
+    }
+    else if (choice == 2) {
+        string name = readFilename();
+        Point a, b;
+        if (!state.grid.load(name, a, b)) {
+            cout << "\n   Could not load " << name
+                 << ". The file is missing or isn't a valid map, so nothing was changed.\n";
+            return;
+        }
+        state.A = a;
+        state.B = b;
+        int side = state.grid.getSize();
+        int obstacleCells = 0;
+        for (int r = 0; r < side; r++)
+            for (int c = 0; c < side; c++)
+                if (state.grid.getCell(r, c) == OBSTACLE)
+                    obstacleCells++;
+        state.obstacleCount  = obstacleCells / (side / 2);
+        state.obstaclesReady = true;
+        state.hasRun         = false;
+        cout << "\n   Loaded " << name << ": " << side << " x " << side
+             << " grid. Show it (option 4) or run the simulation (option 5).\n";
+    }
 }
 
 // =============================== WYATT =====================================
