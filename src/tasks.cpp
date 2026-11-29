@@ -12,7 +12,7 @@
 using namespace std;
 
 // =============================== ISAIAH ====================================
-// T1: ask for grid side and obstacle count, then size the grid.
+// T1 (Isaiah): asks for grid side and obstacle count, then sizes the grid.
 // A new grid size makes the old points and obstacles meaningless, so they
 // are cleared and have to be set again (options 2 and 3).
 void taskConfigureGrid(AppState& state) {
@@ -33,7 +33,7 @@ void taskConfigureGrid(AppState& state) {
          << count << " obstacle(s). Next, set points A and B (option 2).\n";
 }
 
-// T2: ask for points A and B (must be different).
+// T2 (Isaiah): asks for points A and B (must be different).
 // New points clear any old obstacles, since an obstacle could now sit on A or B.
 void taskSetPoints(AppState& state) {
     int side = state.grid.getSize();
@@ -59,7 +59,7 @@ void taskSetPoints(AppState& state) {
          << "). Next, generate obstacles (option 3).\n";
 }
 
-// T3: place obstacles, retrying until a route from A to B exists.
+// T3 (Isaiah): places obstacles, retrying until a route from A to B exists.
 // If every attempt fails, it tries again with one fewer obstacle, so a route
 // is always guaranteed (0 obstacles always works).
 void taskGenerateObstacles(AppState& state) {

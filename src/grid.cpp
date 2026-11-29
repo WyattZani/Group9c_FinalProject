@@ -11,22 +11,23 @@
 
 using namespace std;
 
+// T1 (Isaiah): starts with no size and every cell EMPTY.
 Grid::Grid() : side(0) {
     clear();
 }
 
 // ------------------------------ T1: size -----------------------------------
-// Stores the side length. 0 means "not configured" (used by reset).
+// T1 (Isaiah): stores the side length. 0 means "not configured" (used by reset).
 void Grid::setSize(int newSide) {
     if (newSide == 0 || (newSide >= MIN_SIDE && newSide <= MAX_SIDE))
         side = newSide;
 }
-
+// T1 (Isaiah): returns the side length.
 int Grid::getSize() const {
     return side;
 }
 
-// Sets every cell back to EMPTY.
+// T1 (Isaiah): sets every cell back to EMPTY.
 void Grid::clear() {
     for (int r = 0; r < MAX_SIDE; r++)
         for (int c = 0; c < MAX_SIDE; c++)
@@ -34,30 +35,30 @@ void Grid::clear() {
 }
 
 // ---------------------------- Cell access ----------------------------------
-// True when (r, c) is inside the side x side grid.
+// T1 (Isaiah): true when (r, c) is inside the side x side grid.
 bool Grid::inBounds(int r, int c) const {
     return r >= 0 && r < side && c >= 0 && c < side;
 }
 
-// True when (r, c) is in bounds and not an obstacle.
+// T1 (Isaiah): true when (r, c) is in bounds and not an obstacle.
 bool Grid::isFree(int r, int c) const {
     return inBounds(r, c) && cells[r][c] != OBSTACLE;
 }
 
-// Returns the cell at (r, c). Anything outside the grid counts as an obstacle.
+// T1 (Isaiah): returns the cell at (r, c). Anything outside the grid counts as an obstacle.
 Cell Grid::getCell(int r, int c) const {
     if (!inBounds(r, c))
         return OBSTACLE;
     return cells[r][c];
 }
 
-// Marks (r, c) as part of the robot's path. Never paints over an obstacle.
+// T1 (Isaiah): marks (r, c) as part of the robot's path. Never paints over an obstacle.
 void Grid::markVisited(int r, int c) {
     if (isFree(r, c))
         cells[r][c] = VISITED;
 }
 
-// Turns every VISITED cell back into EMPTY, keeping the obstacles.
+// T1 (Isaiah): turns every VISITED cell back into EMPTY, keeping the obstacles.
 void Grid::clearVisited() {
     for (int r = 0; r < MAX_SIDE; r++)
         for (int c = 0; c < MAX_SIDE; c++)
@@ -66,8 +67,8 @@ void Grid::clearVisited() {
 }
 
 // ------------------------- T3: obstacles -----------------------------------
-// Places obstacles Battleship-style (each one is `size` cells in a straight
-// horizontal or vertical line), never covering A or B. Returns how many fit.
+// T3 (Isaiah): places obstacles Battleship-style (each one is (keep the next line as is)
+// T3 (Isaiah): breadth-first search, confirms a route from A to B exists at all.
 int Grid::placeObstacles(int count, int size, Point A, Point B, mt19937& rng) {
     clear();
     if (side == 0 || size < 1 || size > side)

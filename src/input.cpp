@@ -27,7 +27,7 @@ int readInt(const string& prompt, int lo, int hi) {
 }
 
 // ----------------------------- T2: points ----------------------------------
-// Reads a point as 1-based row and column (what the user sees on screen),
+// T2 (Isaiah): reads a point as 1-based row and column (what the user sees on screen)
 // and stores it 0-based (how the grid is indexed).
 Point readPoint(const string& name, int side) {
     cout << "\n Enter coordinates for point " << name << ":\n";
