@@ -1,8 +1,8 @@
 /******************************************************************************
  * File        : tasks.cpp
  * Owner       : Shared - only edit the functions in YOUR section
- * Status      : All STUBS. Each prints "not implemented yet" until its owner
- *               replaces it with working code.
+ * Status      : Isaiah (T1, T2, T3, T9) and Wyatt (T4, T7, T8) done.
+ *               Robert (T5, T6, T10): see his section.
  ******************************************************************************/
 #include "tasks.h"
 #include <iostream>
@@ -10,10 +10,6 @@
 #include "input.h"
 
 using namespace std;
-
-static void notImplemented(const string& taskName) {
-    cout << "\n   " << taskName << " - not implemented yet\n";
-}
 
 // =============================== ISAIAH ====================================
 // T1: ask for grid side and obstacle count, then size the grid.
@@ -102,10 +98,59 @@ void taskGenerateObstacles(AppState& state) {
     cout << "   Show the grid (option 4) or run the simulation (option 5).\n";
 }
 
-// T9 (optional): save the current map to a file or load one.
+// T9 (Isaiah): reads a file name; blank means map.txt. Rejects names with spaces.
+static string readFilename() {
+    while (true) {
+        cout << " File name (Enter for map.txt): ";
+        string name;
+        if (!getline(cin, name)) exit(1);
+        if (name.empty())
+            return "map.txt";
+        if (name.find(' ') == string::npos)
+            return name;
+        cout << "   Invalid input - the file name can't contain spaces.\n";
+    }
+}
+
+// T9 (Isaiah): saves the current map to a file, or loads one, so the same map
+// can be used again later.
 void taskSaveLoad(AppState& state) {
-    notImplemented("T9 Save / load map");
-    (void)state;
+    cout << "\n   1. Save the current map\n   2. Load a map\n   0. Back\n";
+    int choice = readInt(" Choose", 0, 2);
+
+    if (choice == 1) {
+        if (!state.obstaclesReady) {
+            cout << "\n   Nothing to save yet. Build a map first (options 1, 2 and 3).\n";
+            return;
+        }
+        string name = readFilename();
+        if (state.grid.save(name, state.A, state.B))
+            cout << "\n   Map saved to " << name << ".\n";
+        else
+            cout << "\n   Could not save to " << name << ".\n";
+    }
+    else if (choice == 2) {
+        string name = readFilename();
+        Point a, b;
+        if (!state.grid.load(name, a, b)) {
+            cout << "\n   Could not load " << name
+                 << ". The file is missing or isn't a valid map, so nothing was changed.\n";
+            return;
+        }
+        state.A = a;
+        state.B = b;
+        int side = state.grid.getSize();
+        int obstacleCells = 0;
+        for (int r = 0; r < side; r++)
+            for (int c = 0; c < side; c++)
+                if (state.grid.getCell(r, c) == OBSTACLE)
+                    obstacleCells++;
+        state.obstacleCount  = obstacleCells / (side / 2);
+        state.obstaclesReady = true;
+        state.hasRun         = false;
+        cout << "\n   Loaded " << name << ": " << side << " x " << side
+             << " grid. Show it (option 4) or run the simulation (option 5).\n";
+    }
 }
 
 // =============================== WYATT =====================================
