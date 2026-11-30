@@ -118,8 +118,9 @@ main.cpp ──► tasks.cpp ──┬──► Grid
 | Isaiah | T1 configure grid, T2 set points, T3 obstacles, T9 save/load | `grid.h/.cpp`, `input.cpp` (`readPoint`), Isaiah section of `tasks.cpp` |
 | Robert | T5 run simulation, T6 results, T10 run history | `robot.h/.cpp`, `navigator.h/.cpp`, Robert section of `tasks.cpp` |
 | Wyatt Zani | T4 show grid, T7 help and legend, T8 reset, D1 README | `display.h/.cpp`, Wyatt section of `tasks.cpp`, `README.md` |
-| Everyone | D2 Iteration 3 report | `docs/Iteration02_Report.pdf` |
+| Everyone | D2 Iteration 4 report | `docs/Iteration02_Report.pdf` |
 | Everyone | Start polishing Code | Everything |
+| Everyone | Develope LaTex File | Reflection sections |
 
 ## Status
 
