@@ -84,16 +84,16 @@ void render(const Grid& grid, Point robot, Point A, Point B, int moves,
     cout << "=================== ROBOT PATH NAVIGATOR ===================\n\n";
 
     cout << "     ";
-    for (int c = 0; c < side; c++) cout << setw(2) << c + 1;
-    cout << "\n    +" << string(side * 2 + 1, '-') << "+\n";
+    for (int c = 0; c < side; c++) cout << setw(3) << c + 1;
+    cout << "\n    +" << string(side * 3 + 1, '-') << "+\n";
 
     for (int r = 0; r < side; r++) {
         cout << setw(3) << r + 1 << " |";
         for (int c = 0; c < side; c++)
-            cout << " " << cellSymbol(grid, r, c, robot, A, B);
+            cout << "  " << cellSymbol(grid, r, c, robot, A, B);
         cout << " |\n";
     }
-    cout << "    +" << string(side * 2 + 1, '-') << "+\n\n";
+    cout << "    +" << string(side * 3 + 1, '-') << "+\n\n";
 
     int filled = battery / 5;   // 20-segment bar
     cout << " Moves    : " << moves << "\n";
